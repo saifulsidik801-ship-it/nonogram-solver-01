@@ -138,8 +138,12 @@ function solvePuzzle(W: number, H: number, rows: number[][], cols: number[][]): 
   let work = 0;
   let budgetHit = false;
   // Work budget in line solves; keeps the whole set inside the wall budget and
-  // makes runs byte-identical (no clock, no randomness anywhere).
-  const WORK_BUDGET = 400000;
+  // makes runs byte-identical (no clock, no randomness anywhere). The budget
+  // is size-dependent: mid-size puzzles can actually solve (i005 needs ~94k),
+  // while 60-70 puzzles do not converge even at 10M work, so they get a small
+  // budget and fail fast instead of burning the wall budget on grid copies
+  // (whose cost the line-solve count does not capture).
+  const WORK_BUDGET = N <= 2500 ? 500000 : 60000;
 
   function lineSolveGrid(grid: Int8Array, seedRow = -1, seedCol = -1): Status {
     const rd = new Uint8Array(H), cd = new Uint8Array(W);
